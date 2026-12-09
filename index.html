@@ -981,8 +981,8 @@
                     <div class="dc" id="original-cv">
                         <div><h3>Gloria Wetoyi – Curriculum Vitae</h3><p>My professional profile and qualifications.</p></div>
                         <div class="da">
-                            <a href="Certificates/Gloria%20Wetoyi%20Resume%20Main.pdf" target="_blank" class="sb">View</a>
-                            <a href="Certificates/Gloria%20Wetoyi%20Resume%20Main.pdf" download class="sb">Download</a>
+                            <a href="Certificates/Gloria%20Wetoyi%20Main%20Resume.pdf" target="_blank" class="sb">View</a>
+                            <a href="Certificates/Gloria%20Wetoyi%20Main%20Resume.pdf" download class="sb">Download</a>
                             <button class="sb del" type="button">Delete</button>
                         </div>
                     </div>
@@ -1044,313 +1044,313 @@
     </footer>
 
     <script>
-    /* Gloria Wetoyi portfolio - page behaviour.
-       Plain JavaScript, written so Visual Studio's strict checker has nothing to report. */
+            /* Gloria Wetoyi portfolio - page behaviour.
+               Plain JavaScript, written so Visual Studio's strict checker has nothing to report. */
 
-    /* ---------- helpers ---------- */
+            /* ---------- helpers ---------- */
 
-    function getEl(id = "") {
-        const el = document.getElementById(id);
-        if (!el) throw new Error("Missing element #" + id);
-        return el;
-    }
-
-    function getInput(id = "") {
-        const el = document.getElementById(id);
-        if (!(el instanceof HTMLInputElement)) throw new Error("Missing input #" + id);
-        return el;
-    }
-
-    function getSelect(id = "") {
-        const el = document.getElementById(id);
-        if (!(el instanceof HTMLSelectElement)) throw new Error("Missing select #" + id);
-        return el;
-    }
-
-    function getForm(id = "") {
-        const el = document.getElementById(id);
-        if (!(el instanceof HTMLFormElement)) throw new Error("Missing form #" + id);
-        return el;
-    }
-
-    /* every element that matches a selector, as a list */
-    function all(selector = "") {
-        const found = [];
-        const nodes = document.querySelectorAll(selector);
-        for (let i = 0; i < nodes.length; i++) {
-            const node = nodes[i];
-            if (node instanceof HTMLElement) found.push(node);
-        }
-        return found;
-    }
-
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = matchMedia("(pointer: fine)").matches;
-    const garden = getEl("garden");
-
-    /* ---------- navigation ---------- */
-
-    function showPage(id = "home") {
-        all(".page").forEach(function (page) {
-            page.classList.remove("active");
-        });
-        const selected = document.getElementById(id);
-        if (selected) selected.classList.add("active");
-        all(".nav-links button").forEach(function (button) {
-            button.classList.toggle("active", button.dataset.page === id);
-        });
-        getEl("navLinks").classList.remove("open");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function toggleMenu() {
-        getEl("navLinks").classList.toggle("open");
-    }
-
-    all(".nav-links button[data-page]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            showPage(button.dataset.page || "home");
-        });
-    });
-
-    /* ---------- documents ---------- */
-
-    /*
-       MY CERTIFICATES
-       To add one: add a line below and put the PDF in the "Certificates" folder.
-       The file name must match exactly (capital letters and spaces included).
-    */
-    const certificates = [
-        { title: "Statistics for Data Science", by: "Simplilearn", date: "September 2026", file: "Certificates/Statistics For Data Science.pdf" },
-        { title: "Business Analytics with Excel", by: "Simplilearn", date: "December 2022", file: "Certificates/Business Analytics with Excel.pdf" },
-        { title: "Generative AI Studio", by: "Simplilearn", date: "August 2026", file: "Certificates/Intro to generative ai.pdf" },
-        { title: "SQL for Data Science", by: "Simplilearn", date: "October 2026", file: "Certificates/SQL for Data Science.pdf" },
-        { title: "Mathematics For Data Science", by: "Simplilearn", date: "November 2026", file: "Certificates/Mathematics For Data Science.pdf" }
-    ];
-
-    function makeLink(label = "", href = "") {
-        const link = document.createElement("a");
-        link.href = href;
-        link.className = "sb";
-        link.textContent = label;
-        return link;
-    }
-
-    function viewLink(href = "") {
-        const link = makeLink("View", href);
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        return link;
-    }
-
-    function downloadLink(href = "", fileName = "") {
-        const link = makeLink("Download", href);
-        link.download = fileName;
-        return link;
-    }
-
-    /* builds one row for the documents page */
-    function buildCard(title = "", detail = "", href = "", downloadName = "", removable = false) {
-        const card = document.createElement("div");
-        card.className = "dc";
-
-        const info = document.createElement("div");
-        const heading = document.createElement("h3");
-        heading.textContent = title;
-        const note = document.createElement("p");
-        note.textContent = detail;
-        info.append(heading, note);
-
-        const actions = document.createElement("div");
-        actions.className = "da";
-        actions.append(viewLink(href), downloadLink(href, downloadName));
-
-        if (removable) {
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "sb del";
-            remove.textContent = "Delete";
-            remove.addEventListener("click", function () {
-                if (!confirm("Are you sure you want to delete this document from the page?")) return;
-                if (href.indexOf("blob:") === 0) URL.revokeObjectURL(href);
-                card.remove();
-            });
-            actions.append(remove);
-        }
-
-        card.append(info, actions);
-        return card;
-    }
-
-    certificates.forEach(function (certificate) {
-        getEl("certificate-list").appendChild(
-            buildCard(certificate.title, certificate.by + " | " + certificate.date, encodeURI(certificate.file), "", false)
-        );
-    });
-
-    /* Delete button on the CV row */
-    all("#cv-list .del").forEach(function (button) {
-        button.addEventListener("click", function () {
-            if (!confirm("Are you sure you want to remove this document from your portfolio?")) return;
-            const card = button.closest(".dc");
-            if (card) card.remove();
-        });
-    });
-
-    /* Owner mode: the upload form and Delete buttons only show when the address ends with ?edit */
-    if (location.search.indexOf("edit") > -1) document.body.classList.add("owner");
-
-    /* ---------- upload form (owner mode only; files last until the page is refreshed) ---------- */
-
-    const ALLOWED_TYPES = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"];
-
-    const form = getForm("documentForm");
-    const typeSelect = getSelect("documentType");
-    const titleInput = getInput("documentTitle");
-    const institutionInput = getInput("documentInstitution");
-    const dateInput = getInput("documentDate");
-    const fileInput = getInput("documentFile");
-
-    typeSelect.addEventListener("change", function () {
-        const type = typeSelect.value;
-        if (type === "cv") {
-            fileInput.accept = ".pdf,application/pdf";
-            titleInput.placeholder = "e.g. Gloria Wetoyi Updated CV";
-            institutionInput.required = false;
-        } else if (type === "certificate") {
-            fileInput.accept = ".pdf,application/pdf";
-            titleInput.placeholder = "e.g. Statistics for Data Science";
-            institutionInput.required = true;
-        } else if (type === "additional") {
-            fileInput.accept = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt";
-            titleInput.placeholder = "e.g. Research Report";
-            institutionInput.required = false;
-        }
-        dateInput.required = false;
-    });
-
-    form.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const type = typeSelect.value;
-        const title = titleInput.value.trim();
-        const institution = institutionInput.value.trim();
-        const date = dateInput.value;
-        const file = fileInput.files ? fileInput.files[0] : undefined;
-
-        if (!type || !file) {
-            alert("Please select a document type and choose a file.");
-            return;
-        }
-        const extension = (file.name.split(".").pop() || "").toLowerCase();
-        if (ALLOWED_TYPES.indexOf(extension) < 0) {
-            alert("This file type is not supported.");
-            return;
-        }
-        if ((type === "cv" || type === "certificate") && extension !== "pdf") {
-            alert("CVs and certificates must be uploaded as PDF files.");
-            return;
-        }
-
-        let listId = "additional-files";
-        let sectionName = "Additional Documents";
-        let detail = institution || "Additional professional document";
-
-        if (type === "cv") {
-            listId = "cv-list";
-            sectionName = "CV";
-            detail = "Curriculum Vitae";
-        } else if (type === "certificate") {
-            listId = "certificate-list";
-            sectionName = "Certificates";
-            detail = institution || "Professional Certificate";
-            if (date) {
-                detail += " | " + new Date(date + "T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+            function getEl(id = "") {
+                const el = document.getElementById(id);
+                if (!el) throw new Error("Missing element #" + id);
+                return el;
             }
-        }
 
-        getEl(listId).appendChild(buildCard(title, detail, URL.createObjectURL(file), file.name, true));
-        form.reset();
-        institutionInput.required = false;
-        dateInput.required = false;
-        alert("Document added to the " + sectionName + " section.");
-    });
+            function getInput(id = "") {
+                const el = document.getElementById(id);
+                if (!(el instanceof HTMLInputElement)) throw new Error("Missing input #" + id);
+                return el;
+            }
 
-    /* ---------- motion and effects ---------- */
+            function getSelect(id = "") {
+                const el = document.getElementById(id);
+                if (!(el instanceof HTMLSelectElement)) throw new Error("Missing select #" + id);
+                return el;
+            }
 
-    /* each page's content rises in one piece after another */
-    all(".page").forEach(function (page) {
-        const container = page.querySelector(".container");
-        if (!container) return;
-        for (let i = 0; i < container.children.length; i++) {
-            const child = container.children[i];
-            if (child instanceof HTMLElement) child.style.setProperty("--i", String(Math.min(i, 9)));
-        }
-    });
+            function getForm(id = "") {
+                const el = document.getElementById(id);
+                if (!(el instanceof HTMLFormElement)) throw new Error("Missing form #" + id);
+                return el;
+            }
 
-    /* the name on the home page drops in letter by letter */
-    (function splitName() {
-        const heading = document.querySelector("#home h1");
-        if (!heading) return;
-        const text = (heading.textContent || "").trim();
-        heading.setAttribute("aria-label", text);
-        heading.innerHTML = text
-            .split("")
-            .map(function (letter, index) {
-                return letter === " " ? " " : '<span class="ch" aria-hidden="true" style="--c:' + index + '">' + letter + "</span>";
-            })
-            .join("");
-    })();
+            /* every element that matches a selector, as a list */
+            function all(selector = "") {
+                const found = [];
+                const nodes = document.querySelectorAll(selector);
+                for (let i = 0; i < nodes.length; i++) {
+                    const node = nodes[i];
+                    if (node instanceof HTMLElement) found.push(node);
+                }
+                return found;
+            }
 
-    /* scroll progress bar */
-    window.addEventListener(
-        "scroll",
-        function () {
-            const root = document.documentElement;
-            const max = root.scrollHeight - root.clientHeight;
-            getEl("prog").style.width = (max > 0 ? (root.scrollTop / max) * 100 : 0) + "%";
-        },
-        { passive: true }
-    );
+            const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const fine = matchMedia("(pointer: fine)").matches;
+            const garden = getEl("garden");
 
-    if (!calm) {
-        /* falling petals */
-        const petalColours = ["#FFB6D9", "#FFFFFF", "#A8D8F0", "#FF1493", "#FF8FC7"];
-        const petalCount = innerWidth < 700 ? 7 : 16;
-        for (let i = 0; i < petalCount; i++) {
-            const petal = document.createElement("span");
-            petal.className = "fp";
-            petal.style.cssText =
-                "--x:" + Math.random() * 100 + "%;" +
-                "--w:" + (7 + Math.random() * 9) + "px;" +
-                "--c:" + petalColours[i % petalColours.length] + ";" +
-                "--t:" + (13 + Math.random() * 12) + "s;" +
-                "--dl:-" + Math.random() * 20 + "s;" +
-                "--sx:" + (Math.random() * 240 - 120) + "px";
-            garden.appendChild(petal);
-        }
-    }
+            /* ---------- navigation ---------- */
 
-    if (!calm && fine) {
-        /* flowers and butterflies drift a little as the mouse moves */
-        document.addEventListener("mousemove", function (event) {
-            garden.style.setProperty("--mx", String((event.clientX / innerWidth - 0.5) * 2));
-            garden.style.setProperty("--my", String((event.clientY / innerHeight - 0.5) * 2));
-        });
+            function showPage(id = "home") {
+                all(".page").forEach(function (page) {
+                    page.classList.remove("active");
+                });
+                const selected = document.getElementById(id);
+                if (selected) selected.classList.add("active");
+                all(".nav-links button").forEach(function (button) {
+                    button.classList.toggle("active", button.dataset.page === id);
+                });
+                getEl("navLinks").classList.remove("open");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
 
-        /* buttons lean toward the pointer */
-        all(".btn").forEach(function (button) {
-            button.addEventListener("mousemove", function (event) {
-                const box = button.getBoundingClientRect();
-                const dx = (event.clientX - box.left - box.width / 2) * 0.22;
-                const dy = (event.clientY - box.top - box.height / 2) * 0.35;
-                button.style.transform = "translate(" + dx + "px," + dy + "px)";
+            function toggleMenu() {
+                getEl("navLinks").classList.toggle("open");
+            }
+
+            all(".nav-links button[data-page]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    showPage(button.dataset.page || "home");
+                });
             });
-            button.addEventListener("mouseleave", function () {
-                button.style.transform = "";
+
+            /* ---------- documents ---------- */
+
+            /*
+               MY CERTIFICATES
+               To add one: add a line below and put the PDF in the "Certificates" folder.
+               The file name must match exactly (capital letters and spaces included).
+            */
+            const certificates = [
+                { title: "Statistics for Data Science", by: "Simplilearn", date: "September 2026", file: "Certificates/Statistics For Data Science.pdf" },
+                { title: "Business Analytics with Excel", by: "Simplilearn", date: "December 2022", file: "Certificates/Business Analytics with Excel.pdf" },
+                { title: "Generative AI Studio", by: "Simplilearn", date: "August 2026", file: "Certificates/Intro to generative ai.pdf" },
+                { title: "SQL for Data Science", by: "Simplilearn", date: "October 2026", file: "Certificates/SQL for Data Science.pdf" },
+                { title: "Mathematics For Data Science", by: "Simplilearn", date: "November 2026", file: "Certificates/Mathematics For Data Science.pdf" }
+            ];
+
+            function makeLink(label = "", href = "") {
+                const link = document.createElement("a");
+                link.href = href;
+                link.className = "sb";
+                link.textContent = label;
+                return link;
+            }
+
+            function viewLink(href = "") {
+                const link = makeLink("View", href);
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                return link;
+            }
+
+            function downloadLink(href = "", fileName = "") {
+                const link = makeLink("Download", href);
+                link.download = fileName;
+                return link;
+            }
+
+            /* builds one row for the documents page */
+            function buildCard(title = "", detail = "", href = "", downloadName = "", removable = false) {
+                const card = document.createElement("div");
+                card.className = "dc";
+
+                const info = document.createElement("div");
+                const heading = document.createElement("h3");
+                heading.textContent = title;
+                const note = document.createElement("p");
+                note.textContent = detail;
+                info.append(heading, note);
+
+                const actions = document.createElement("div");
+                actions.className = "da";
+                actions.append(viewLink(href), downloadLink(href, downloadName));
+
+                if (removable) {
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "sb del";
+                    remove.textContent = "Delete";
+                    remove.addEventListener("click", function () {
+                        if (!confirm("Are you sure you want to delete this document from the page?")) return;
+                        if (href.indexOf("blob:") === 0) URL.revokeObjectURL(href);
+                        card.remove();
+                    });
+                    actions.append(remove);
+                }
+
+                card.append(info, actions);
+                return card;
+            }
+
+            certificates.forEach(function (certificate) {
+                getEl("certificate-list").appendChild(
+                    buildCard(certificate.title, certificate.by + " | " + certificate.date, encodeURI(certificate.file), "", false)
+                );
             });
-        });
-    }
+
+            /* Delete button on the CV row */
+            all("#cv-list .del").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    if (!confirm("Are you sure you want to remove this document from your portfolio?")) return;
+                    const card = button.closest(".dc");
+                    if (card) card.remove();
+                });
+            });
+
+            /* Owner mode: the upload form and Delete buttons only show when the address ends with ?edit */
+            if (location.search.indexOf("edit") > -1) document.body.classList.add("owner");
+
+            /* ---------- upload form (owner mode only; files last until the page is refreshed) ---------- */
+
+            const ALLOWED_TYPES = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"];
+
+            const form = getForm("documentForm");
+            const typeSelect = getSelect("documentType");
+            const titleInput = getInput("documentTitle");
+            const institutionInput = getInput("documentInstitution");
+            const dateInput = getInput("documentDate");
+            const fileInput = getInput("documentFile");
+
+            typeSelect.addEventListener("change", function () {
+                const type = typeSelect.value;
+                if (type === "cv") {
+                    fileInput.accept = ".pdf,application/pdf";
+                    titleInput.placeholder = "e.g. Gloria Wetoyi Updated CV";
+                    institutionInput.required = false;
+                } else if (type === "certificate") {
+                    fileInput.accept = ".pdf,application/pdf";
+                    titleInput.placeholder = "e.g. Statistics for Data Science";
+                    institutionInput.required = true;
+                } else if (type === "additional") {
+                    fileInput.accept = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt";
+                    titleInput.placeholder = "e.g. Research Report";
+                    institutionInput.required = false;
+                }
+                dateInput.required = false;
+            });
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                const type = typeSelect.value;
+                const title = titleInput.value.trim();
+                const institution = institutionInput.value.trim();
+                const date = dateInput.value;
+                const file = fileInput.files ? fileInput.files[0] : undefined;
+
+                if (!type || !file) {
+                    alert("Please select a document type and choose a file.");
+                    return;
+                }
+                const extension = (file.name.split(".").pop() || "").toLowerCase();
+                if (ALLOWED_TYPES.indexOf(extension) < 0) {
+                    alert("This file type is not supported.");
+                    return;
+                }
+                if ((type === "cv" || type === "certificate") && extension !== "pdf") {
+                    alert("CVs and certificates must be uploaded as PDF files.");
+                    return;
+                }
+
+                let listId = "additional-files";
+                let sectionName = "Additional Documents";
+                let detail = institution || "Additional professional document";
+
+                if (type === "cv") {
+                    listId = "cv-list";
+                    sectionName = "CV";
+                    detail = "Curriculum Vitae";
+                } else if (type === "certificate") {
+                    listId = "certificate-list";
+                    sectionName = "Certificates";
+                    detail = institution || "Professional Certificate";
+                    if (date) {
+                        detail += " | " + new Date(date + "T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+                    }
+                }
+
+                getEl(listId).appendChild(buildCard(title, detail, URL.createObjectURL(file), file.name, true));
+                form.reset();
+                institutionInput.required = false;
+                dateInput.required = false;
+                alert("Document added to the " + sectionName + " section.");
+            });
+
+            /* ---------- motion and effects ---------- */
+
+            /* each page's content rises in one piece after another */
+            all(".page").forEach(function (page) {
+                const container = page.querySelector(".container");
+                if (!container) return;
+                for (let i = 0; i < container.children.length; i++) {
+                    const child = container.children[i];
+                    if (child instanceof HTMLElement) child.style.setProperty("--i", String(Math.min(i, 9)));
+                }
+            });
+
+            /* the name on the home page drops in letter by letter */
+            (function splitName() {
+                const heading = document.querySelector("#home h1");
+                if (!heading) return;
+                const text = (heading.textContent || "").trim();
+                heading.setAttribute("aria-label", text);
+                heading.innerHTML = text
+                    .split("")
+                    .map(function (letter, index) {
+                        return letter === " " ? " " : '<span class="ch" aria-hidden="true" style="--c:' + index + '">' + letter + "</span>";
+                    })
+                    .join("");
+            })();
+
+            /* scroll progress bar */
+            window.addEventListener(
+                "scroll",
+                function () {
+                    const root = document.documentElement;
+                    const max = root.scrollHeight - root.clientHeight;
+                    getEl("prog").style.width = (max > 0 ? (root.scrollTop / max) * 100 : 0) + "%";
+                },
+                { passive: true }
+            );
+
+            if (!calm) {
+                /* falling petals */
+                const petalColours = ["#FFB6D9", "#FFFFFF", "#A8D8F0", "#FF1493", "#FF8FC7"];
+                const petalCount = innerWidth < 700 ? 7 : 16;
+                for (let i = 0; i < petalCount; i++) {
+                    const petal = document.createElement("span");
+                    petal.className = "fp";
+                    petal.style.cssText =
+                        "--x:" + Math.random() * 100 + "%;" +
+                        "--w:" + (7 + Math.random() * 9) + "px;" +
+                        "--c:" + petalColours[i % petalColours.length] + ";" +
+                        "--t:" + (13 + Math.random() * 12) + "s;" +
+                        "--dl:-" + Math.random() * 20 + "s;" +
+                        "--sx:" + (Math.random() * 240 - 120) + "px";
+                    garden.appendChild(petal);
+                }
+            }
+
+            if (!calm && fine) {
+                /* flowers and butterflies drift a little as the mouse moves */
+                document.addEventListener("mousemove", function (event) {
+                    garden.style.setProperty("--mx", String((event.clientX / innerWidth - 0.5) * 2));
+                    garden.style.setProperty("--my", String((event.clientY / innerHeight - 0.5) * 2));
+                });
+
+                /* buttons lean toward the pointer */
+                all(".btn").forEach(function (button) {
+                    button.addEventListener("mousemove", function (event) {
+                        const box = button.getBoundingClientRect();
+                        const dx = (event.clientX - box.left - box.width / 2) * 0.22;
+                        const dy = (event.clientY - box.top - box.height / 2) * 0.35;
+                        button.style.transform = "translate(" + dx + "px," + dy + "px)";
+                    });
+                    button.addEventListener("mouseleave", function () {
+                        button.style.transform = "";
+                    });
+                });
+            }
     </script>
 </body>
-</html>
+</html>21
